@@ -13,12 +13,12 @@ No account, no AI and no installation needed.
 
 ## Good to know
 
-- Patients answer from a written script. They recognise many ways of asking, but not every sentence. You can correct the checklist yourself.
+- Patients answer from a written script. They recognise many ways of asking, but not every sentence. If a question is unclear, the site suggests similar ones. You can correct the checklist yourself.
 - Station times, marks and topics are estimates, not official exam material. All patients are invented.
 - For exam practice only, not for real medical decisions.
 - Scores stay in your own browser. If you use the microphone, Edge or Chrome sends your speech to its own online service to turn it into text.
 
 ## For editing
 
-Stations are in `stations-*.js`, the conversation logic in `engine.js`, the screens in `app.js`.
+Stations are in `stations-*.js`, the conversation logic in `engine.js` (with a small word table in `model.js`), the screens in `app.js`.
 After a change, run `node test.js`. To try a conversation: `node test.js p1 "What brings you here?" "Do you smoke?"`

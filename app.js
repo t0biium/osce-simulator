@@ -60,14 +60,15 @@ function door(s){stop();let left=60;const c=el("span",{cls:"clock"},"1:00");
 function timer(node,phase){clearInterval(tick);const f=()=>{const n=Date.now();if(!R.end){node.textContent=mmss(Math.round((n-R.t0)/1000));return}const l=Math.max(0,Math.round((R.end-n)/1000));node.textContent=mmss(l);node.classList.toggle("low",l<=60);
   if(phase==="room"&&l<=120){R.cut=true;examiner(R.s);return}if(l<=0){R.late=true;phase==="room"?examiner(R.s):finish()}};f();tick=setInterval(f,500)}
 function room(s){stop();const g=O.create(s);R={s,g,t0:Date.now(),end:cfg.time?Date.now()+cfg.time*6e4:null,ans:[],hints:0};if(s.data)return examiner(s);
- const clock=el("span",{cls:"clock",role:"timer"}),log=el("div",{cls:"log",role:"log","aria-live":"polite"}),inp=el("input",{type:"text",autocomplete:"off","aria-label":"What you say"});let mode="talk";
+ const clock=el("span",{cls:"clock",role:"timer"}),log=el("div",{cls:"log",role:"log","aria-live":"polite"}),inp=el("input",{type:"text",autocomplete:"off","aria-label":"What you say"});let cur="talk";
  const WHO={you:"You: ",pt:s.p.name.split(",")[0]+": "},add=(c,...x)=>{log.append(el("div",{cls:"m "+c},WHO[c]&&el("span",{cls:"sr"},WHO[c]),...x));log.scrollTo({top:log.scrollHeight,behavior:still()?"auto":"smooth"})};
  const cards=a=>a.forEach(c=>add("ex",el("b",{},c.label),el("span",{},c.text)));
  const PH={talk:s.act?"Give an instruction":"Type your question",ex:"For example, chest",ts:"For example, ECG"};
- const send=()=>{const t=inp.value.trim();if(!t)return;inp.value="";add("you",(mode==="ex"?"Examine: ":mode==="ts"?"Order: ":"")+t);
+ const alt=a=>{const b=el("div",{cls:"alt",role:"group","aria-label":"Did you mean"},el("span",{},"Did you mean"),...a.map(x=>btn(x.text,()=>{send(x.text);if(matchMedia("(hover:hover)").matches)inp.focus()},"u")));log.append(b);log.scrollTo({top:log.scrollHeight,behavior:still()?"auto":"smooth"})};
+ const send=q=>{const own=typeof q!=="string",t=(own?inp.value:q).trim();if(!t)return;if(own)inp.value="";log.querySelectorAll(".alt").forEach(x=>x.remove());const mode=own?cur:"talk";add("you",(mode==="ex"?"Examine: ":mode==="ts"?"Order: ":"")+t);
   if(mode!=="talk"){const c=g.direct(mode,t);if(c.length)cards(c);else add("ex one",mode==="ex"?"Examiner: please name the part of the body or the sign you want to check.":"Examiner: please name one specific test.");return}
-  const a=g.patient(t);cards(a.cards);const say=a.say.join(" ");if(say)setTimeout(()=>{if(!R||R.g!==g||R.done)return;add("pt",say);speak(say,s.p)},350);if(a.miss===2&&note.hidden){note.textContent="Tip: one short question at a time works best.";note.hidden=false}};
- const modes=el("div",{cls:"modes"});const setMode=m=>{mode=m;inp.placeholder=PH[m]};setMode("talk");modes.append(seg("",[["talk","Talk"],["ex","Examine"],["ts","Tests"]],()=>mode,m=>{setMode(m);inp.focus()}));if(!circuit)modes.append(btn("Hint",()=>hint(),"u"));
+  const a=g.patient(t);cards(a.cards);const say=a.say.join(" ");if(say)setTimeout(()=>{if(!R||R.g!==g||R.done)return;add("pt",say);if(a.suggest&&a.suggest.length)alt(a.suggest);speak(say,s.p)},350);if(a.miss===2&&note.hidden){note.textContent="Tip: one short question at a time works best.";note.hidden=false}};
+ const modes=el("div",{cls:"modes"});const setMode=m=>{cur=m;inp.placeholder=PH[m]};setMode("talk");modes.append(seg("",[["talk","Talk"],["ex","Examine"],["ts","Tests"]],()=>cur,m=>{setMode(m);inp.focus()}));if(!circuit)modes.append(btn("Hint",()=>hint(),"u"));
  const note=el("p",{cls:"note",hidden:true,role:"status"});micNote=note;
  const hint=()=>{const m=items(s).filter(x=>!O.cond(x[1],g.hits)&&x[3]!=="C");if(!m.length){note.textContent="You have covered everything on the list.";note.hidden=false;return}R.hints++;const x=m[0];note.textContent="Still open: "+x[0]+". "+example(x[1]);note.hidden=false};
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});

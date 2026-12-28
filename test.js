@@ -1,4 +1,4 @@
-const o=require("./engine.js");for(const f of["neuro","neuro-2","obgyn","obgyn-2","primary","primary-2","primary-3"])if(require("fs").existsSync(__dirname+"/stations-"+f+".js"))require("./stations-"+f+".js");
+const o=require("./engine.js");require("./model.js");for(const f of["neuro","neuro-2","obgyn","obgyn-2","primary","primary-2","primary-3"])if(require("fs").existsSync(__dirname+"/stations-"+f+".js"))require("./stations-"+f+".js");
 let bad=0;const all=new Set(o.ORDER),ex=new Set(o.EX.map(x=>x[0])),ts=new Set(o.TS.map(x=>x[0]));
 for(const s of ST){const xi=new Set((s.x||[]).map(x=>x[0]));const ck=(w,k)=>{const y=k.startsWith("e:")?ex.has(k.slice(2)):k.startsWith("t:")?ts.has(k.slice(2)):all.has(k)||xi.has(k);if(!y){bad++;console.log(s.id,w,"unknown",k)}};
  for(const k in s.h||{})if(!all.has(k)&&!xi.has(k)){console.log("  note",s.id,"unused answer",k)}
