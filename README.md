@@ -6,6 +6,7 @@ No account, no AI and no installation needed.
 **Start:** open `index.html` in Microsoft Edge or Chrome.
 
 - **Station:** reading time, conversation, findings and tests on request, examiner's questions, marked feedback
+- **Three patients per station:** open a station again and the next patient has the same condition, but another story, findings and results
 - **Find a topic:** search by condition; diagnoses stay hidden until you show them
 - **Circuit:** four random stations in a row, feedback at the end
 - **Practise with a friend:** role-play script with checklist and clock
@@ -20,5 +21,5 @@ No account, no AI and no installation needed.
 
 ## For editing
 
-Stations are in `stations-*.js`, the conversation logic in `engine.js` (with a small word table in `model.js`), the screens in `app.js`.
+Stations are in `stations-*.js`, the second and third patient of each station in `patients-*.js` (written as differences to the first, put together by `patients.js`), the conversation logic in `engine.js` (with a small word table in `model.js`), the screens in `app.js`.
 After a change, run `node test.js`. To try a conversation: `node test.js p1 "What brings you here?" "Do you smoke?"`

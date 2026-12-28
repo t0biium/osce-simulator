@@ -237,7 +237,7 @@ const TS=[
 ["semen","Semen analysis",/\b(semen|sperm\w*)\b/,"Not available."],
 ["hsg","Tubal patency test",/\b(hsg|hysterosalping\w*|tubal (patency|test)|hycosy)\b/,"Not available."],
 ["sero","Infection antibodies",/\b(serolog\w*|igg|igm|torch|(varicella|toxoplasm\w*|cmv|rubella|hiv|syphilis|hepatitis) ?(test|antibod\w*|screen\w*|igg)?)\b/,"Negative."],
-["abpm","Blood pressure at home or over 24 hours",/\b(24[- ]hour|ambulatory|abpm|hbpm|home (blood pressure|readings?|monitoring))\b/,"Not available today."],
+["abpm","Blood pressure at home or over 24 hours",/\b(24[- ]hours?|ambulatory|abpm|hbpm|home (blood pressure|readings?|monitoring)|blood pressure (at|from) home)\b/,"Not available today."],
 ["xlimb","X-ray of the joint or limb",/\b(x[- ]?rays? (of )?(the |your |his |her |both )?(hands?|foot|feet|knees?|hips?|wrists?|toes?|joints?)|(hand|foot|knee|hip|wrist) x[- ]?rays?)\b/,"Normal."],
 ["ket","Ketones and lactate",/\b(ketones?|lactate)\b/,"Normal."],
 ["tempus","Temporal artery ultrasound",/\b((temporal|artery) .{0,12}(ultrasound|biopsy)|halo)\b/,"Normal."]
@@ -266,12 +266,23 @@ let KT=null,TW=null;const CH="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 function model(topics,text){KT=topics.split(" ");TW=new Map();for(const l of text.trim().split(/\r?\n/)){const i=l.indexOf(" "),r=l.slice(i+1),a=[];for(let j=0;j<r.length;j+=3){let q=CH.indexOf(r[j+2])-44;if(q>=0)q++;a.push(CH.indexOf(r[j])*12+CH.indexOf(r[j+1]),q*.1)}TW.set(l.slice(0,i),a)}}
 function guess(t,rules){if(!TW)return[];const f=new Map();const L=words(t);L.forEach((w,i)=>{f.set("w:"+w,1);if(i)f.set("b:"+L[i-1]+"_"+w,.5)});for(const r of rules||intents(t))if(r!=="hello")f.set("r:"+r,1.6);let n=0,known=0;for(const x of f.values())n+=x*x;const z=new Float64Array(KT.length);for(const[k,x]of f){const a=TW.get(k);if(!a)continue;known++;for(let j=0;j<a.length;j+=2)z[a[j]]+=a[j+1]*x*3/Math.sqrt(n)}if(!known)return[];const m=Math.max(...z);let s=0;const p=Array.from(z,v=>{const y=Math.exp(v-m);s+=y;return y});return p.map((y,i)=>({id:KT[i],s:y/s})).sort((a,b)=>b.s-a.s)}
 const SURE=.3,STRONG=.4;
+/* a body part named on its own: shows what this station has for it, else the first in the list */
+const NAMED={neck:"neck stiffness",thyroid:"thyroid",spine:"spine",general:"general appearance",temporal:"temporal arteries",cranial:"cranial nerves",gait:"gait",dix:"dix hallpike",rectal:"rectal",speculum:"speculum",abdo:"abdomen",limbs:"limbs",gcs:"gcs",chest:"chest",joint:"wrists",throat:"throat",legs:"legs",fetal:"fetal heart",skin:"skin",obs:"vital signs",ear:"ears",heart:"heart"};
+const PART=[[/\bneck\b/,["neck","thyroid","spine"]],[/\bhead\b/,["temporal","general","cranial"]],[/\b(nose|sinus\w*)\b/,["ear","throat","cranial"]],[/\b(balance|dizz\w+)\b/,["gait","dix"]],[/\b(vision|sight|nerves?|jaw)\b/,["cranial","temporal"]],[/\b(rectum|prostate|bottom|anus)\b/,["rectal","abdo"]],[/\b(vagina\w*|vulva\w*|genital\w*|perineum|private parts?)\b/,["speculum"]],[/\b(liver|kidneys?|bladder|groin|hernia\w*|testic\w*|pelvic|bump|womb)\b/,["abdo"]],[/\bfundus\b/,["abdo"]],[/\b(muscles?|sensory|motor|touch|vibration)\b/,["limbs"]],[/\b(memory|orientated)\b/,["gcs"]],[/\b(baby|babies|fetus|foetus)\b/,["fetal","abdo","general"]],[/\blips?\b/,["throat","skin"]],[/\bbreath\w*\b/,["chest"]],[/\b(elbows?|swelling|swollen)\b/,["joint","legs"]],[/\b(body|whole|everything|appearance|general|look at)\b/,["general"]]];
 function create(st){
  const h=st.h||{},cc=st.cc||[],said={},hits=new Set(),log=[];let last=null,miss=0,cue=0,turn=0;
  const X=(st.x||[]).map(([id,re,say,always])=>({id,re,say,always}));
  const inList=m=>new Set((st.list||[]).filter(l=>(l[3]==="M")===m).flatMap(l=>l[1].split(/[|&]/))),adv=inList(true),his=inList(false);
  const advice=id=>!his.has(id),HQ=/^(and |so |also )?(do|does|did|have|has|are|is|was|were|any|how (much|many|often|is|are|do)|when|what|where|who|which)\b/,NHQ=/\b(thought|think|consider\w*|want|like|ready|willing|know|heard|try|tried|help)\b/;
  const DF={...DEF},NG={...N};if(st.inf)for(const k in DF){const v=DF[k];if(v&&!TALK.includes(k)&&!GENERIC.includes(k)&&/\b(I|my|me)\b/i.test(v))DF[k]=/^(No\b|I (do not|have not|never)|Not )/.test(v)?"Not that I know of.":"I would have to ask."}if(st.inf)for(const k in NG)if(NG[k])NG[k]=NG[k].replace(/\bmy\b/g,st.inf);
+ // standard answers about periods, pregnancy and children that fit age, sex and pregnancy
+ if(!st.data){const w=st.door||"",f=st.p.sex==="f",age=st.p.age,fit=(lmp,preg,contraception,wish)=>{const n={lmp,preg,contraception,wish};for(const k in n)if(n[k])DF[k]=n[k]},wk=/(\S+) weeks pregnant/.exec(w);
+  if(st.inf){const he=st.inf==="his";fit(he?"He is male, doctor.":"I would have to ask.",he?"He is male, doctor.":"Not that I know of.","I do not know anything about that.","I do not know.")}
+  else if(!f)fit("I am a man, doctor.","I am a man, doctor.",age>54&&"No, we do not need that any more.",age>49&&"No, not any more.");
+  else if(/gave birth|after the birth|month-old baby/.test(w))fit("Not since the birth.","No, I have just had a baby.","Not yet. I wanted to ask about that.","Not now. I have just had one.");
+  else if(st.h&&st.h.gest||wk||/\b(is|months|weeks) pregnant|expecting/.test(w))fit(wk?"Before the pregnancy. I am "+wk[1]+" weeks now.":"Before the pregnancy.","Yes, I am pregnant.","Not now, I am pregnant.","First this baby.");
+  else if(age>52)fit("Years ago. I am past the menopause.","No, not at my age.","No, not any more.","No, not at my age.");
+  else if(age>44)fit(null,null,null,"No, not any more.")}
  if(st.inf&&DF.alcohol)DF.alcohol="No.";const ans=k=>k in h?h[k]:DF[k]!=null?DF[k]:null;
  const main=v=>Array.isArray(v)?v[0]:v;
  const find=(kind,t)=>{const L=kind==="ex"?EX:TS,own=(kind==="ex"?st.ex:st.ts)||{},out=[];
@@ -346,7 +357,7 @@ function create(st){
   if(st.cue&&!cue&&turn>=(st.cueAt||8)&&!out.miss&&!talk.includes("concerns")&&!said.concerns&&!(st.cueSkip&&hits.has(st.cueSkip))){cue=1;out.cue=st.cue;out.say.push(st.cue)}
   if(cue===1&&out.cue===undefined&&talk.includes("empathy"))mark("cue");
   log.push({q:raw,a:out});return out}
- function direct(kind,raw){const t=fix(norm(raw)),c=find(kind,t);log.push({q:raw,a:{say:[],cards:c}});return c}
+ function direct(kind,raw){const t=fix(norm(raw));let c=find(kind,t);if(kind==="ex"&&!c.length){const p=PART.find(p=>p[0].test(t));if(p){const own=p[1].filter(k=>(st.ex||{})[k]);c=(own.length?own:[p[1][0]]).flatMap(k=>find("ex"," "+NAMED[k]+" "))}}log.push({q:raw,a:{say:[],cards:c}});return c}
  return{patient,direct,hits,log}}
 function cond(c,hits){return c.split("|").some(o=>o.split("&").every(k=>hits.has(k.trim())))}
 function markQ(q,text){const t=fix(norm(text||""));if(t.length<40&&/\b(do not know|no idea|not sure)\b/.test(t))return 0;const t0=norm(text||""),k=q.k.filter(r=>r.test(t)||r.test(t0)).length;return Math.min(1,k/(q.need||q.k.length))}
