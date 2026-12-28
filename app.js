@@ -8,7 +8,9 @@ const CO={"Neurology":"neu","OB & GYN":"obg","Primary Care":"pri"};
 const show=(v,s,...c)=>{document.body.className=v+(s?" "+(CO[s.c]||""):"");app.replaceChildren(...c.flat().filter(Boolean));document.documentElement.style.setProperty("--c",getComputedStyle(document.body).getPropertyValue("--field"));scrollTo(0,0)};
 const part=(t,...c)=>el("section",{cls:"part"},el("h2",{},t),el("div",{},...c));
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-const seg=(label,opts,get,set)=>{const b=opts.map(([v,t])=>btn(t,()=>{set(v);up()})),up=()=>b.forEach((x,i)=>x.setAttribute("aria-pressed",String(opts[i][0]===get())));up();return el("div",{cls:"ctrl"},el("span",{cls:"g s"},label),el("div",{cls:"seg",role:"group","aria-label":label},b))};
+const seg=(label,opts,get,set)=>{const b=opts.map(([v,t])=>btn(t,()=>{set(v);up()})),g=el("div",{cls:"seg",role:"group","aria-label":label,style:"--n:"+opts.length},b),up=()=>b.forEach((x,i)=>{const on=opts[i][0]===get();x.setAttribute("aria-pressed",String(on));if(on)g.style.setProperty("--i",i)});up();return el("div",{cls:"ctrl"},label&&el("span",{cls:"g s"},label),g)};
+const IC={mic:"<rect x='8.5' y='2.5' width='7' height='12' rx='3.5'/><path d='M5 11.5a7 7 0 0 0 14 0M12 18.5v3'/>",send:"<path d='M12 19.5v-15M5.5 11L12 4.5l6.5 6.5'/>"};
+const icon=k=>el("span",{cls:"ic","aria-hidden":"true",html:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"+IC[k]+"</svg>"});
 const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* voice out */
 const synth=window.speechSynthesis;let voices=[];const loadV=()=>{voices=synth?synth.getVoices().filter(v=>/^en/i.test(v.lang)):[]};if(synth){loadV();synth.onvoiceschanged=loadV}
@@ -20,13 +22,13 @@ function speak(text,p,done){const f=()=>{speaking=false;document.body.classList.
  synth.cancel();const u=new SpeechSynthesisUtterance(text.replace(/₂/g,"2"));const v=pickV(p.sex,p.name.length);if(v){u.voice=v;u.lang=v.lang}u.rate=p.age>65?.92:1;u.pitch=p.age>65?.92:1.02;speaking=true;let d=false;const end=()=>{if(!d){d=true;f()}};u.onstart=()=>document.body.classList.add("talk");u.onend=end;u.onerror=end;synth.speak(u);setTimeout(end,2500+text.length*110)}
 /* voice in */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,wantMic=false,micCb=null,micBtn=null,micNote=null;
-function micUI(){if(micBtn){micBtn.classList.toggle("on",wantMic);micBtn.textContent=wantMic?"Stop listening":"Speak";micBtn.setAttribute("aria-pressed",wantMic)}}
+function micUI(){if(micBtn){micBtn.classList.toggle("on",wantMic);micBtn.lastChild.textContent=micBtn.title=wantMic?"Stop listening":"Speak";micBtn.setAttribute("aria-pressed",wantMic)}}
 function startMic(){if(!SR||!wantMic||rec||speaking)return;rec=new SR();rec.lang="en-GB";rec.interimResults=true;rec.continuous=false;const me=rec;let fin="";
  me.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;const f=e.results[e.results.length-1].isFinal;if(f)fin=t;micCb&&micCb(t.trim(),f)};
  me.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="network"||e.error==="audio-capture"){wantMic=false;micUI();if(micNote){micNote.textContent=e.error==="network"?"Speech recognition could not connect. You can type instead.":e.error==="audio-capture"?"No microphone found. You can type instead.":"The microphone is blocked. Allow it in the address bar, or type instead.";micNote.hidden=false}}};
  me.onend=()=>{if(rec===me)rec=null;if(wantMic&&!speaking)setTimeout(startMic,250)};try{me.start()}catch(e){rec=null}}
 function stopMic(pause){if(!pause){wantMic=false;micUI()}if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}}
-function micButton(cb){if(!SR)return null;micCb=cb;wantMic=false;micBtn=btn("Speak",()=>{wantMic=!wantMic;micUI();if(wantMic){if(synth)synth.cancel();startMic()}else stopMic()},"mic u",{"aria-pressed":"false"});onQuiet=()=>wantMic&&startMic();return micBtn}
+function micButton(cb){if(!SR)return null;micCb=cb;wantMic=false;micBtn=btn("",()=>{wantMic=!wantMic;micUI();if(wantMic){if(synth)synth.cancel();startMic()}else stopMic()},"mic u",{"aria-pressed":"false",title:"Speak"});micBtn.append(icon("mic"),el("span",{cls:"tx"},"Speak"));onQuiet=()=>wantMic&&startMic();return micBtn}
 const quiet=()=>{stopMic();onQuiet=null;if(synth)synth.cancel();speaking=false;document.body.classList.remove("talk")};
 /* state */
 let R=null,tick=null,circuit=null;
@@ -37,7 +39,7 @@ const DOM={C:"Communication",H:"History",E:"Examination and tests",M:"Explanatio
 let homeQ="";
 function home(){stop();R=null;circuit=null;const best=get("best",{}),cs=[...new Set(ST.map(s=>s.c))],pool=()=>ST.filter(s=>cfg.course==="All"||s.c===cfg.course);
  const set=(k,v)=>{cfg[k]=v;put("cfg",cfg)};
- const box=el("div"),find=el("input",{type:"search",id:"find",autocomplete:"off","aria-label":"Find a topic",placeholder:"Find a topic, for example gout",value:homeQ,on:{input:()=>{homeQ=find.value;draw()}}});
+ const box=el("div"),find=el("input",{type:"search",id:"find",autocomplete:"off","aria-label":"Find a topic",placeholder:"Find a topic",value:homeQ,on:{input:()=>{homeQ=find.value;draw()}}});
  const draw=fade=>{const w=homeQ.toLowerCase().split(/\s+/).filter(Boolean),M=pool().filter(s=>{const x=[s.t,s.dx,s.lect,s.c].join(" ").toLowerCase();return w.every(k=>x.includes(k))});
   box.replaceChildren(...cs.map(c=>{const m=M.filter(s=>s.c===c);if(!m.length)return[];return el("section",{cls:"sec"},el("div",{cls:"side"},el("h2",{},c),el("p",{cls:"g"},m.filter(s=>s.id in best).length+" of "+m.length+" done"),cfg.course!=="All"&&btn("Show all courses",()=>course("All"),"u")),el("div",{cls:"idx"},m.map(s=>{const b=btn("",()=>door(s),"st");b.append(el("span",{cls:"t"},s.t),cfg.dx?el("small",{},s.dx):"",el("i",s.id in best?{"aria-label":"Best score "+best[s.id]+" percent"}:{"aria-hidden":"true",cls:"go"},s.id in best?best[s.id]+"%":"→"));return b})))}).flat());if(!M.length)box.append(el("p",{cls:"wrap",style:"padding-top:40px"},"No station matches. Try another word."));
   if(fade&&!still()&&box.animate)box.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.7,.1,1)"})};
@@ -48,8 +50,7 @@ function home(){stop();R=null;circuit=null;const best=get("best",{}),cs=[...new 
  show("home",null,el("header",{cls:"top"},el("h1",{},"OSCE Simulator")),el("div",{cls:"fields"},F),
  el("div",{cls:"ctl"},el("div",{cls:"row"},seg("Station time",[[7,"7 min"],[10,"10 min"],[0,"No limit"]],()=>cfg.time,v=>set("time",v)),seg("Patient voice",[[true,"On"],[false,"Off"]],()=>cfg.voice,v=>set("voice",v)),seg("Diagnoses",[[false,"Hidden"],[true,"Shown"]],()=>!!cfg.dx,v=>{set("dx",v);draw(1)})),
   el("div",{cls:"row"},btn("Random station",()=>{const L=pool();door(L[Math.floor(Math.random()*L.length)])},"u"),circ)),
- el("div",{cls:"find"},find),box,
- el("footer",{cls:"end g s"},el("p",{},SR?"You can speak or type. Microsoft Edge has the most natural voices. Edge and Chrome send your speech to their own online service to turn it into text; nothing else leaves your device.":"Your browser cannot listen, so please type. Voice input works in Chrome and Edge."),el("p",{style:"margin-top:12px"},"All patients are invented. For exam practice only, not for real medical decisions. Station times, marks and topics are estimates and not official exam material.")));draw()}
+ el("div",{cls:"find"},find),box,el("div",{cls:"end"}));draw()}
 function startCircuit(L){const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}circuit={q:a.slice(0,4),i:0,res:[]};door(circuit.q[0])}
 function door(s){stop();let left=60;const c=el("span",{cls:"clock"},"1:00");
  show("door",s,el("div",{cls:"bar"},el("span",{},circuit?"Station "+(circuit.i+1)+" of "+circuit.q.length:s.c),el("span",{},"Reading time ",c),btn("Leave",home,"u")),
@@ -66,14 +67,14 @@ function room(s){stop();const g=O.create(s);R={s,g,t0:Date.now(),end:cfg.time?Da
  const send=()=>{const t=inp.value.trim();if(!t)return;inp.value="";add("you",(mode==="ex"?"Examine: ":mode==="ts"?"Order: ":"")+t);
   if(mode!=="talk"){const c=g.direct(mode,t);if(c.length)cards(c);else add("ex one",mode==="ex"?"Examiner: please name the part of the body or the sign you want to check.":"Examiner: please name one specific test.");return}
   const a=g.patient(t);cards(a.cards);const say=a.say.join(" ");if(say)setTimeout(()=>{if(!R||R.g!==g||R.done)return;add("pt",say);speak(say,s.p)},350);if(a.miss===2&&note.hidden){note.textContent="Tip: one short question at a time works best.";note.hidden=false}};
- const modes=el("div",{cls:"modes"});const setMode=m=>{mode=m;inp.placeholder=PH[m];modes.replaceChildren(el("div",{cls:"seg",role:"group","aria-label":"What you want to do"},[["talk",s.act?"Talk to the team":"Talk"],["ex","Examine"],["ts","Order tests"]].map(([k,t])=>btn(t,()=>{setMode(k);inp.focus()},"",{"aria-pressed":String(k===m)}))));if(!circuit)modes.append(btn("Hint",()=>hint(),"u"))};
+ const modes=el("div",{cls:"modes"});const setMode=m=>{mode=m;inp.placeholder=PH[m]};setMode("talk");modes.append(seg("",[["talk","Talk"],["ex","Examine"],["ts","Tests"]],()=>mode,m=>{setMode(m);inp.focus()}));if(!circuit)modes.append(btn("Hint",()=>hint(),"u"));
  const note=el("p",{cls:"note",hidden:true,role:"status"});micNote=note;
  const hint=()=>{const m=items(s).filter(x=>!O.cond(x[1],g.hits)&&x[3]!=="C");if(!m.length){note.textContent="You have covered everything on the list.";note.hidden=false;return}R.hints++;const x=m[0];note.textContent="Still open: "+x[0]+". "+example(x[1]);note.hidden=false};
- setMode("talk");inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
  const mic=micButton((t,f)=>{inp.value=t;if(f)send()});
  show("room",s,el("div",{cls:"bar"},el("span",{},s.t),clock,btn("Go to the examiner",()=>examiner(s),"u")),
  el("div",{cls:"scene"},el("div",{cls:"who"},el("h2",{},s.p.name),el("details",{open:innerWidth>820},el("summary",{},"Your tasks"),el("p",{},s.door),el("ol",{},s.tasks.map(t=>el("li",{},t)))),el("details",{open:innerWidth>820},el("summary",{},"Your notes"),el("textarea",{"aria-label":"Your notes",placeholder:"Write here"}))),
- el("div",{cls:"stage"},log,note,modes,el("div",{cls:"say"},inp,btn("Send",send,"main"),mic))));
+ el("div",{cls:"stage"},log,note,modes,el("div",{cls:"say"},inp,mic,(()=>{const b=btn("",send,"main send",{title:"Send"});b.append(icon("send"),el("span",{cls:"tx"},"Send"));return b})()))));
  if(s.act)setTimeout(()=>{g.hits.add("open");add("pt",s.open);speak(s.open,s.p)},500);else add("ex one","The patient is waiting. Start with your introduction.");timer(clock,"room");inp.focus()}
 function example(c){const k=c.split(/[|&]/)[0],S=O.SAY;if(k.startsWith("e:")){const x=O.EX.find(x=>x[0]===k.slice(2));return"Say: “I would like to examine: "+x[1].toLowerCase()+".”"}if(k.startsWith("t:")){const x=O.TS.find(x=>x[0]===k.slice(2));return"Say: “I would like to order: "+x[1]+".”"}const q=c.split(/[|&]/).find(k=>S[k]);return q?"For example: “"+S[q]+"”":""}
 function sheet(s){return s.sheet?el("div",{cls:"wrap"},el("p",{style:"margin-bottom:14px"},s.sheet[0]),el("div",{cls:"tw"},el("table",{},s.sheet[1].map((r,i)=>el("tr",{},r.map(x=>el(i?"td":"th",{},x))))))):null}
