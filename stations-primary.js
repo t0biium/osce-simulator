@@ -66,7 +66,7 @@ qs:[{q:"Interpret these results: TSH 38, low free T4, TPO antibodies, haemoglobi
 {q:"How does she take levothyroxine, and when do you check TSH?",a:"Once a day on an empty stomach with water, 30-60 minutes before breakfast, four hours apart from iron and calcium. TSH after 6-8 weeks, then yearly once stable. Raise the dose at once if she becomes pregnant.",k:[/empty|before breakfast|fasting/,/6|six|8|eight/,/iron|calcium|coffee|pregnan/],need:2,m:3}],
 teach:"One autoimmune disease calls for a search for the next one.",lect:"Thyroid disorders; OSCE cases in primary care"},
 
-{id:"p5",c:"Primary Care",t:"Child with an itchy rash",dx:"Atopic eczema with bacterial infection",min:7,
+{id:"p5",c:"Primary Care",t:"Child with an itchy rash",dx:"Atopic eczema with bacterial infection",min:7,inf:"his",
 door:"GP surgery. Julia Park has brought her son Ben, 3. He scratches all night. Ben is playing in the corner.",
 tasks:["Take a history from the mother","Explain the condition and how to use the treatment","Answer the examiner's questions"],
 p:{name:"Julia Park, Ben's mother",age:33,sex:"f",sk:1,hc:"#1d1716",hs:"bob"},

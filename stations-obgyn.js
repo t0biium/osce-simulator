@@ -115,7 +115,7 @@ door:"Gynaecology clinic. Hanna Keller, 32, has come for her smear result. It sh
 tasks:["Find out what she knows, then explain the result","Explain colposcopy and possible treatment","Answer her questions, then the examiner's"],
 p:{name:"Hanna Keller",age:32,sex:"f",sk:0,hc:"#8a4b2c",hs:"bob"},
 open:"Your office called and said I should come about my smear. I have hardly slept.",cc:[],
-h:{pcb:"No bleeding after sex.",vagbleed:"No bleeding between periods.",discharge:"No.",cycle:"Regular.",lmp:"Ten days ago.",preg:"No, I have a copper coil.",contraception:"A copper coil.",smear:"The last one was four years ago. It was fine. And I was never vaccinated against HPV.",smoke:"Yes, about 15 a day.",sexhx:"I have been with my husband for eight years.",wish:"Yes, we would like a second child soon.",obshx:"One daughter, four years old.",pmh:"I am healthy.",meds:"Nothing.",family:"My grandmother died of cancer, down there I think.",allergy:"No.",sti:"Never, as far as I know.",
+h:{onset:"The smear was two weeks ago. I have no symptoms.",pcb:"No bleeding after sex.",vagbleed:"No bleeding between periods.",discharge:"No.",cycle:"Regular.",lmp:"Ten days ago.",preg:"No, I have a copper coil.",contraception:"A copper coil.",smear:"The last one was four years ago. It was fine. And I was never vaccinated against HPV.",smoke:"Yes, about 15 a day.",sexhx:"I have been with my husband for eight years.",wish:"Yes, we would like a second child soon.",obshx:"One daughter, four years old.",pmh:"I am healthy.",meds:"Nothing.",family:"My grandmother died of cancer, down there I think.",allergy:"No.",sti:"Never, as far as I know.",
 ideas:"I know a smear is a cancer test. So I assumed the worst.",concerns:"That I have cancer. And that I cannot have another child.",expect:"Please tell me clearly what it is.",safety:"All right. I will come to the appointment."},
 x:[["knows",/\b(what (do you|have you) (already )?(know|been told|heard|understand)|what were you told|how much (do you|would you))\b/,"Only that something was not normal. Nobody told me what."],
 ["warn",/\b(not (completely |quite )?(normal|what we hoped)|abnormal|changes? (in|on|to) (the |some )?(cells|cervix)|(cell|high[- ]grade) (changes?|lesion)|precancer\w*|pre-cancer\w*|bad news)\b/,"Changes? So it is cancer?"],
@@ -134,7 +134,7 @@ qs:[{q:"How likely is it that untreated CIN 3 becomes cancer?",a:"About 30% over
 {q:"What would change if she were pregnant?",a:"Colposcopy is still done to exclude invasive cancer, but treatment of CIN waits until about 6-12 weeks after birth. No endocervical curettage.",k:[/after (birth|deliver|pregnan)|postpartum|wait|delay|defer/,/colposc|invasi|exclude/],need:2,m:3}],
 teach:"Say early and clearly: not cancer, treatable, children still possible. Then explain.",lect:"Pap smear: cervical screening; Cervical cancer"},
 
-{id:"g8",c:"OB & GYN",t:"Heavy bleeding after birth",dx:"Postpartum haemorrhage from uterine atony",min:7,act:true,
+{id:"g8",c:"OB & GYN",t:"Heavy bleeding after birth",dx:"Postpartum haemorrhage from uterine atony",min:7,act:true,inf:"her",
 door:"Delivery room. Maria Santos, 33, gave birth to a 4,300 g baby 15 minutes ago after a long labour. The placenta is out. The midwife calls you: she is bleeding heavily.",
 tasks:["Give clear instructions to the midwife","Find the cause and stop the bleeding, step by step","Answer the examiner's questions"],
 p:{name:"Birgit, the midwife",age:45,sex:"f",sk:0,hc:"#7b6a58",hs:"bun",scrubs:1},

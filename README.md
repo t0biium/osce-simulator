@@ -1,11 +1,12 @@
 # OSCE Simulator
 
-Practise OSCE stations by speaking or typing to a simulated patient: 23 stations in Neurology, OB & GYN and Primary Care.
+Practise OSCE stations by speaking or typing to a simulated patient: 92 stations in Neurology, OB & GYN and Primary Care.
 No account, no AI and no installation needed.
 
 **Start:** open `index.html` in Microsoft Edge or Chrome.
 
 - **Station:** reading time, conversation, findings and tests on request, examiner's questions, marked feedback
+- **Find a topic:** search by condition; diagnoses stay hidden until you show them
 - **Circuit:** four random stations in a row, feedback at the end
 - **Practise with a friend:** role-play script with checklist and clock
 - **Prompt for your own AI:** optional, for people who already use an AI voice mode
