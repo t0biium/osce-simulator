@@ -1,0 +1,23 @@
+# OSCE Simulator
+
+Practise OSCE stations by speaking or typing to a simulated patient: 23 stations in Neurology, OB & GYN and Primary Care.
+No account, no AI and no installation needed.
+
+**Start:** open `index.html` in Microsoft Edge or Chrome.
+
+- **Station:** reading time, conversation, findings and tests on request, examiner's questions, marked feedback
+- **Circuit:** four random stations in a row, feedback at the end
+- **Practise with a friend:** role-play script with checklist and clock
+- **Prompt for your own AI:** optional, for people who already use an AI voice mode
+
+## Good to know
+
+- Patients answer from a written script. They recognise many ways of asking, but not every sentence. You can correct the checklist yourself.
+- Station times, marks and topics are estimates, not official exam material. All patients are invented.
+- For exam practice only, not for real medical decisions.
+- Scores stay in your own browser. If you use the microphone, Edge or Chrome sends your speech to its own online service to turn it into text.
+
+## For editing
+
+Stations are in `stations-*.js`, the conversation logic in `engine.js`, the screens in `app.js`.
+After a change, run `node test.js`. To try a conversation: `node test.js p1 "What brings you here?" "Do you smoke?"`
