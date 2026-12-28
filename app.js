@@ -33,7 +33,10 @@ const quiet=()=>{stopMic();onQuiet=null;if(synth)synth.cancel();speaking=false;d
 /* state */
 let R=null,tick=null,circuit=null;
 const stop=()=>{clearInterval(tick);tick=null;quiet()};
-const comm=s=>s.commOnly?s.commOnly.map(x=>[x[0],x[1],x[2],"C"]):O.COMM.filter(x=>!(s.commSkip||[]).includes(x[1])).map(x=>[x[0],x[1],x[2],"C"]);
+// ideas, concerns and expectations (ICE) are taught in Primary Care only; the other subjects get one point for worries and feelings
+const ICE={ideas:"ICE, ideas: asks what the patient thinks it is",concerns:"ICE, concerns: asks about worries",expect:"ICE, expectations: asks what the patient hopes for"};
+const talk=c=>c==="Primary Care"?O.COMM.map(x=>[ICE[x[1]]||x[0],x[1],x[2]]):O.COMM.filter(x=>!["ideas","expect","empathy"].includes(x[1])).map(x=>x[1]==="concerns"?["Reacts to worries and feelings","concerns|empathy",x[2]]:x);
+const comm=s=>s.commOnly?s.commOnly.map(x=>[x[0],x[1],x[2],"C"]):talk(s.c).filter(x=>!(s.commSkip||[]).includes(x[1])).map(x=>[x[0],x[1],x[2],"C"]);
 const items=s=>[...comm(s),...s.list.map(x=>[x[0],x[1],x[2],x[3]||"H"])];
 const DOM={C:"Communication",H:"History",E:"Examination and tests",M:"Explanation and management",Q:"Examiner's questions"};
 let homeQ="";
